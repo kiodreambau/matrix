@@ -1,0 +1,65 @@
+name: dreambau-matrix
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      - matrix
+
+  synapse:
+    image: matrixdotorg/synapse:v1.155.0
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      TZ: Europe/Berlin
+    command:
+      - run
+      - --config-path=/data/homeserver.yaml
+      - --config-path=/data/local-overrides.yaml
+    volumes:
+      - ./data/synapse:/data
+    ports:
+      - "127.0.0.1:8008:8008"
+      - "10.42.0.1:8008:8008"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8008/health', timeout=5).read()\"",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 24
+    networks:
+      - matrix
+
+  element:
+    image: vectorim/element-web:v1.12.22
+    restart: unless-stopped
+    volumes:
+      - ./data/element/config.json:/app/config.json:ro
+    ports:
+      - "127.0.0.1:8082:80"
+      - "10.42.0.1:8082:80"
+    networks:
+      - matrix
+
+networks:
+  matrix:
+    driver: bridge

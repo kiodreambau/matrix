@@ -1,0 +1,130 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: matrix
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: synapse-host
+  namespace: matrix
+spec:
+  ports:
+    - name: http
+      port: 8008
+      targetPort: 8008
+---
+apiVersion: v1
+kind: Endpoints
+metadata:
+  name: synapse-host
+  namespace: matrix
+subsets:
+  - addresses:
+      - ip: 10.42.0.1
+    ports:
+      - name: http
+        port: 8008
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: element-host
+  namespace: matrix
+spec:
+  ports:
+    - name: http
+      port: 8082
+      targetPort: 8082
+---
+apiVersion: v1
+kind: Endpoints
+metadata:
+  name: element-host
+  namespace: matrix
+subsets:
+  - addresses:
+      - ip: 10.42.0.1
+    ports:
+      - name: http
+        port: 8082
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: matrix-synapse
+  namespace: matrix
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - matrix.dreambau.com
+      secretName: matrix-dreambau-com-tls
+  rules:
+    - host: matrix.dreambau.com
+      http:
+        paths:
+          - path: /_matrix/
+            pathType: Prefix
+            backend:
+              service:
+                name: synapse-host
+                port:
+                  number: 8008
+          - path: /_synapse/client/
+            pathType: Prefix
+            backend:
+              service:
+                name: synapse-host
+                port:
+                  number: 8008
+          - path: /health
+            pathType: Exact
+            backend:
+              service:
+                name: synapse-host
+                port:
+                  number: 8008
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: matrix-element
+  namespace: matrix
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - chat.dreambau.com
+        - element.dreambau.com
+      secretName: element-dreambau-com-tls
+  rules:
+    - host: chat.dreambau.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: element-host
+                port:
+                  number: 8082
+    - host: element.dreambau.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: element-host
+                port:
+                  number: 8082
+
