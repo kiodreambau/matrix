@@ -61,3 +61,24 @@ sudo ./scripts/install-backup-cron.sh
 
 Backups include the Synapse database dump, Synapse data, and `.env`, so treat
 them as sensitive.
+
+## Monitoring
+
+Run the combined monitor manually:
+
+```bash
+cd /srv/dreambau/matrix
+./scripts/monitor.sh
+```
+
+Install the 15-minute cron job:
+
+```bash
+cd /srv/dreambau/matrix
+sudo ./scripts/install-monitor-cron.sh
+```
+
+Logs are written to `/var/log/dreambau-matrix-monitor.log`. The monitor treats
+local Synapse/Element/room checks as required and reports public DNS/discovery
+readiness separately until `element.dreambau.com` and root Matrix discovery are
+finished.

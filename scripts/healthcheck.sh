@@ -26,15 +26,14 @@ else
   echo "Public matrix endpoint: not ready"
 fi
 
-if curl -fsS --max-time 10 https://dreambau.com/.well-known/matrix/client >/dev/null; then
+if curl -fsS --max-time 10 https://dreambau.com/.well-known/matrix/client >/dev/null 2>&1; then
   echo "Public client discovery: ok"
 else
   echo "Public client discovery: not ready"
 fi
 
-if curl -fsS --max-time 10 https://dreambau.com/.well-known/matrix/server >/dev/null; then
+if curl -fsS --max-time 10 https://dreambau.com/.well-known/matrix/server >/dev/null 2>&1; then
   echo "Public federation discovery: ok"
 else
   echo "Public federation discovery: not ready"
 fi
-
