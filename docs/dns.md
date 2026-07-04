@@ -54,6 +54,13 @@ website host instead. Otherwise use one of these options:
 3. Accept manual mobile setup by entering `https://matrix.dreambau.com` as the
    custom homeserver, but this is worse for family onboarding.
 
+Do not use `_matrix-fed._tcp.dreambau.com` SRV as a shortcut for the current
+setup. Matrix federation SRV fallback still requires the contacted server to
+present a valid TLS certificate for the original server name, `dreambau.com`.
+The current Synapse route correctly presents a certificate for
+`matrix.dreambau.com`. The clean path remains `.well-known/matrix/server`, which
+delegates federation to `matrix.dreambau.com:443`.
+
 Current Dreambau deployment status:
 
 - `matrix.dreambau.com` points to `46.225.160.119`.
