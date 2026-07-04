@@ -45,3 +45,13 @@ MATRIX_ACCESS_TOKEN=...
 ```
 
 Use the corresponding `@openclaw:dreambau.com` values for OpenClaw.
+
+Default control rooms are created by:
+
+```bash
+cd /srv/dreambau/matrix
+./scripts/provision-rooms.sh
+```
+
+Use `data/rooms/default.env` to find the `HERMES_TASKS_ROOM_ID` and
+`OPENCLAW_TASKS_ROOM_ID` values for the bot runtimes.

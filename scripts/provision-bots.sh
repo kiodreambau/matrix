@@ -3,10 +3,15 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-./scripts/register-user.sh hermes "KIO Hermes"
-./scripts/register-user.sh openclaw "OpenClaw"
-
 install -d -m 700 data/bots
+
+if [ ! -f data/bots/hermes.env ] || ! grep -q '^MATRIX_ACCESS_TOKEN=' data/bots/hermes.env; then
+  ./scripts/register-user.sh hermes "KIO Hermes"
+fi
+
+if [ ! -f data/bots/openclaw.env ] || ! grep -q '^MATRIX_ACCESS_TOKEN=' data/bots/openclaw.env; then
+  ./scripts/register-user.sh openclaw "OpenClaw"
+fi
 
 for bot in hermes openclaw; do
   src="data/users/$bot.env"

@@ -23,6 +23,26 @@ cd /srv/dreambau/matrix
 
 Bot credentials are stored in `data/bots/`.
 
+## Rooms
+
+Create the default private rooms:
+
+```bash
+cd /srv/dreambau/matrix
+./scripts/provision-rooms.sh
+./scripts/check-rooms.sh
+```
+
+This creates and records:
+
+- `Dreambau Familie`
+- `Dreambau Arbeit`
+- `Hermes Aufgaben`, with `@hermes:dreambau.com` invited
+- `OpenClaw Aufgaben`, with `@openclaw:dreambau.com` invited
+
+Room IDs are stored in `data/rooms/default.env`. All rooms are private and
+include Matrix encryption state.
+
 ## Backups
 
 Run a manual backup:
