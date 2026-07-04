@@ -19,6 +19,12 @@ replace the manual Element device-verification test.
 
 ## Server Discovery
 
+After DNS records are saved:
+
+```bash
+./scripts/finalize-dns.sh
+```
+
 Run the public readiness check:
 
 ```bash

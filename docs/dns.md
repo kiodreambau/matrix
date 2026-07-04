@@ -62,3 +62,23 @@ Current Dreambau deployment status:
   alias should be live.
 - `dreambau.com` still needs a conscious apex decision before Matrix discovery
   is complete for `@user:dreambau.com` federation and simple mobile login.
+
+## Finalization After DNS Changes
+
+After Squarespace DNS can be edited, set:
+
+| Name | Type | Value |
+| --- | --- | --- |
+| `element` | A | `46.225.160.119` |
+| `@` / apex `dreambau.com` | A | `46.225.160.119`, if this server should serve Matrix discovery and redirect apex traffic to `www.dreambau.com` |
+
+Then run:
+
+```bash
+cd /srv/dreambau/matrix
+./scripts/finalize-dns.sh
+```
+
+The script waits for DNS propagation, applies the normal Matrix routes, applies
+root Matrix discovery, waits for cert-manager certificates, and runs the public
+readiness check.
