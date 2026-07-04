@@ -19,6 +19,15 @@ replace the manual Element device-verification test.
 
 ## Server Discovery
 
+Run the public readiness check:
+
+```bash
+./scripts/check-public-readiness.sh
+```
+
+This checks DNS, Synapse HTTPS, Element Web, the optional `element` alias, and
+the two root `.well-known` discovery endpoints.
+
 ```bash
 curl -i https://dreambau.com/.well-known/matrix/server
 curl -i https://dreambau.com/.well-known/matrix/client
