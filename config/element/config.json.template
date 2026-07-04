@@ -1,0 +1,19 @@
+{
+  "brand": "${ELEMENT_BRAND}",
+  "default_server_config": {
+    "m.homeserver": {
+      "base_url": "${ELEMENT_HOMESERVER_BASE_URL}",
+      "server_name": "${ELEMENT_SERVER_NAME}"
+    }
+  },
+  "disable_custom_urls": false,
+  "disable_guests": true,
+  "default_theme": "light",
+  "room_directory": {
+    "servers": [
+      "${ELEMENT_SERVER_NAME}"
+    ]
+  },
+  "show_labs_settings": true
+}
+
