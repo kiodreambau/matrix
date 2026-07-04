@@ -28,6 +28,19 @@ data:
       }
     }
 ---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: dreambau-com-tls
+  namespace: matrix
+spec:
+  secretName: dreambau-com-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - dreambau.com
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:

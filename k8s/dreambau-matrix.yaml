@@ -3,6 +3,45 @@ kind: Namespace
 metadata:
   name: matrix
 ---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: matrix-dreambau-com-tls
+  namespace: matrix
+spec:
+  secretName: matrix-dreambau-com-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - matrix.dreambau.com
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: chat-dreambau-com-tls
+  namespace: matrix
+spec:
+  secretName: chat-dreambau-com-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - chat.dreambau.com
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: element-dreambau-com-tls
+  namespace: matrix
+spec:
+  secretName: element-dreambau-com-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - element.dreambau.com
+---
 apiVersion: v1
 kind: Service
 metadata:
