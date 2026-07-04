@@ -27,14 +27,21 @@ Run this on the deployment host in `/srv/dreambau/matrix`:
 ./scripts/bootstrap-server.sh
 ./scripts/start.sh
 ./scripts/register-admin.sh
+./scripts/register-user.sh alice "Alice"
+./scripts/provision-bots.sh
 ./scripts/healthcheck.sh
 ./scripts/smoke-test.sh
+./scripts/install-backup-cron.sh
 ```
 
 `bootstrap-server.sh` creates `.env` on first run, generates secrets, renders
 Synapse and Element config, and generates the Synapse signing key if needed.
 
 Do not commit `.env` or `data/`.
+
+Normal user credentials are stored under `data/users/*.env` on the server.
+Hermes/OpenClaw bot credentials are copied to `data/bots/*.env` for the bot
+runtimes. These files contain passwords and access tokens.
 
 ## Local Deploy From This Machine
 
@@ -84,6 +91,16 @@ Apply public routing with:
 
 ```bash
 ./scripts/apply-k8s.sh
+```
+
+When local `kubectl` is unavailable, the script applies the manifest through
+`DREAMBAU_SSH_HOST` and defaults to `dreambau-root`.
+
+Root Matrix discovery for `dreambau.com` is intentionally separate. Apply it
+only after the apex DNS decision is made:
+
+```bash
+./scripts/apply-root-discovery.sh
 ```
 
 DNS for `matrix.dreambau.com`, `chat.dreambau.com`, optionally

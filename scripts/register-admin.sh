@@ -12,7 +12,7 @@ docker compose -f compose.yml exec -T synapse register_new_matrix_user \
   http://localhost:8008 \
   -u "$MATRIX_ADMIN_USER" \
   -p "$MATRIX_ADMIN_PASSWORD" \
-  -a
+  --admin \
+  --exists-ok
 
 echo "Admin user: @$MATRIX_ADMIN_USER:$MATRIX_SERVER_NAME"
-

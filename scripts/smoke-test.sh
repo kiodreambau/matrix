@@ -78,23 +78,34 @@ user_a = os.environ["SMOKE_USER_A"]
 user_b = os.environ["SMOKE_USER_B"]
 password_a = os.environ["SMOKE_PASSWORD_A"]
 password_b = os.environ["SMOKE_PASSWORD_B"]
+max_retry_seconds = int(os.environ.get("MATRIX_SMOKE_MAX_RETRY_SECONDS", "60"))
 
 
 def request(method, path, body=None, token=None):
     data = None if body is None else json.dumps(body).encode()
-    req = urllib.request.Request(f"{base_url}{path}", data=data, method=method)
-    req.add_header("Accept", "application/json")
-    if body is not None:
-        req.add_header("Content-Type", "application/json")
-    if token:
-        req.add_header("Authorization", f"Bearer {token}")
-    try:
-        with urllib.request.urlopen(req, timeout=20) as res:
-            raw = res.read().decode()
-            return json.loads(raw) if raw else {}
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode(errors="replace")
-        raise RuntimeError(f"{method} {path} failed: HTTP {exc.code}: {detail}") from exc
+    for attempt in range(1, 6):
+        req = urllib.request.Request(f"{base_url}{path}", data=data, method=method)
+        req.add_header("Accept", "application/json")
+        if body is not None:
+            req.add_header("Content-Type", "application/json")
+        if token:
+            req.add_header("Authorization", f"Bearer {token}")
+        try:
+            with urllib.request.urlopen(req, timeout=20) as res:
+                raw = res.read().decode()
+                return json.loads(raw) if raw else {}
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode(errors="replace")
+            if exc.code == 429 and attempt < 5:
+                try:
+                    retry_ms = json.loads(detail).get("retry_after_ms", 5000)
+                except json.JSONDecodeError:
+                    retry_ms = 5000
+                wait = min(max(retry_ms / 1000, 1), max_retry_seconds)
+                print(f"rate limited, retrying in {wait:.0f}s", file=sys.stderr)
+                time.sleep(wait)
+                continue
+            raise RuntimeError(f"{method} {path} failed: HTTP {exc.code}: {detail}") from exc
 
 
 def login(localpart, password):
