@@ -9,7 +9,7 @@ Synapse is served at `matrix.dreambau.com`, and Element Web is served at
 ## Architecture
 
 - Synapse: `matrixdotorg/synapse:v1.155.0`
-- Database: `postgres:17-alpine`
+- Database: `postgres:17.10-alpine`
 - Web client: `vectorim/element-web:v1.12.22`
 - Reverse proxy on the Dreambau server: existing K3s Traefik
 - Public Matrix API: `https://matrix.dreambau.com`
@@ -80,6 +80,11 @@ The deployment is not complete until:
 - An admin and a normal user can log in.
 - An encrypted room works across Web/PWA and a mobile Element client.
 - Federation discovery passes for `dreambau.com`.
+
+## Updates
+
+Runtime versions are pinned in `compose.yml`; see `docs/versioning.md`.
+Dependabot is configured to open weekly Docker Compose update PRs.
 
 ## Public Routing On The Dreambau Server
 

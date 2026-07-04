@@ -2,7 +2,7 @@ name: dreambau-matrix
 
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:17.10-alpine
     restart: unless-stopped
     env_file: .env
     environment:
@@ -52,6 +52,9 @@ services:
   element:
     image: vectorim/element-web:v1.12.22
     restart: unless-stopped
+    depends_on:
+      synapse:
+        condition: service_healthy
     volumes:
       - ./data/element/config.json:/app/config.json:ro
     ports:

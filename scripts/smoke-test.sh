@@ -37,7 +37,7 @@ register_user() {
     -c /data/local-overrides.yaml \
     http://localhost:8008 \
     -u "$user" \
-    -p "$password" \
+    --password="$password" \
     --no-admin \
     --exists-ok >/dev/null; then
     echo "ok: smoke user ready @$user:$MATRIX_SERVER_NAME"

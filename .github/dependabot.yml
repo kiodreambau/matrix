@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "Europe/Berlin"
+    open-pull-requests-limit: 5
+    groups:
+      matrix-runtime:
+        patterns:
+          - "matrixdotorg/synapse"
+          - "vectorim/element-web"
+      postgres-minor:
+        patterns:
+          - "postgres"
+    ignore:
+      - dependency-name: "postgres"
+        update-types:
+          - "version-update:semver-major"

@@ -55,7 +55,7 @@ docker compose -f compose.yml exec -T synapse register_new_matrix_user \
   -c /data/local-overrides.yaml \
   http://localhost:8008 \
   -u "$MATRIX_LOCALPART" \
-  -p "$MATRIX_PASSWORD" \
+  --password="$MATRIX_PASSWORD" \
   --no-admin \
   --exists-ok >/dev/null
 
