@@ -2,6 +2,21 @@
 
 Run these after DNS and TLS are live.
 
+## Automated Smoke Test
+
+On the Dreambau server:
+
+```bash
+cd /srv/dreambau/matrix
+./scripts/smoke-test.sh
+```
+
+This creates two fresh local smoke-test accounts, logs them in through
+`https://matrix.dreambau.com`, creates a private room, joins the second user,
+and checks for the Matrix room encryption state. The generated credentials are
+stored in `data/smoke-test.env` on the server for audit/debugging. This does not
+replace the manual Element device-verification test.
+
 ## Server Discovery
 
 ```bash
@@ -21,7 +36,9 @@ Expected:
 1. Log into Element Web at `https://chat.dreambau.com`.
 2. Log into a mobile Element client with the same homeserver.
 3. Create a private room.
-4. Verify room encryption is enabled.
+4. Verify room encryption is enabled. Synapse defaults newly-created private
+   rooms to encryption after `encryption_enabled_by_default_for_room_type:
+   invite` is active.
 5. Send text and a small file.
 6. Verify the second device can read after key verification or key backup setup.
 7. Invite a second normal test user and repeat.
@@ -40,4 +57,3 @@ Planned bot users:
 - `@openclaw:dreambau.com`
 
 Each bot should have its own token, own room membership, and own runtime.
-

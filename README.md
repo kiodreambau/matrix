@@ -11,12 +11,13 @@ Synapse is served at `matrix.dreambau.com`, and Element Web is served at
 - Synapse: `matrixdotorg/synapse:v1.155.0`
 - Database: `postgres:17-alpine`
 - Web client: `vectorim/element-web:v1.12.22`
-- Reverse proxy on the Dreambau server: existing host Nginx
+- Reverse proxy on the Dreambau server: existing K3s Traefik
 - Public Matrix API: `https://matrix.dreambau.com`
 - Element PWA: `https://chat.dreambau.com`
 - Matrix discovery: `https://dreambau.com/.well-known/matrix/*`
 
-Containers bind to localhost only. Nginx owns public ports `80` and `443`.
+Containers bind to localhost plus the K3s node interface. Traefik owns public
+ports `80` and `443`.
 
 ## Server Bootstrap
 
@@ -27,6 +28,7 @@ Run this on the deployment host in `/srv/dreambau/matrix`:
 ./scripts/start.sh
 ./scripts/register-admin.sh
 ./scripts/healthcheck.sh
+./scripts/smoke-test.sh
 ```
 
 `bootstrap-server.sh` creates `.env` on first run, generates secrets, renders
@@ -51,6 +53,8 @@ Short version:
 - `matrix.dreambau.com` -> Dreambau server IPv4
 - `chat.dreambau.com` -> Dreambau server IPv4
 - optional `element.dreambau.com` -> Dreambau server IPv4
+- `dreambau.com` -> Dreambau server IPv4 when this repo is responsible for
+  Matrix discovery and apex-to-www redirect
 - `dreambau.com/.well-known/matrix/client` -> `https://matrix.dreambau.com`
 - `dreambau.com/.well-known/matrix/server` -> `matrix.dreambau.com:443`
 
@@ -64,6 +68,7 @@ See `docs/e2e-test.md`.
 The deployment is not complete until:
 
 - Matrix client versions endpoint answers over HTTPS.
+- `./scripts/smoke-test.sh` passes on the server.
 - Both `.well-known` endpoints answer over HTTPS from `dreambau.com`.
 - An admin and a normal user can log in.
 - An encrypted room works across Web/PWA and a mobile Element client.
@@ -81,6 +86,7 @@ Apply public routing with:
 ./scripts/apply-k8s.sh
 ```
 
-DNS for `matrix.dreambau.com`, `chat.dreambau.com`, and optionally
-`element.dreambau.com` must point to `46.225.160.119` before cert-manager can
-issue TLS certificates.
+DNS for `matrix.dreambau.com`, `chat.dreambau.com`, optionally
+`element.dreambau.com`, and `dreambau.com` if using the included discovery
+route, must point to `46.225.160.119` before cert-manager can issue TLS
+certificates.
